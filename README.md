@@ -1,75 +1,86 @@
-# Simple Spawner
+<div align="center">
 
-A lightweight **MelonLoader** mod for *Plants vs. Zombies Fusion* that allows you to manually spawn any plant or zombie by selecting them from the Almanac.
+# 🌱 Simple Spawner
 
-## 🚀 Features
+**A lightweight mod for *Plants vs. Zombies Fusion* that lets you manually spawn any plant, zombie, pot, card, pet, or item directly from the Almanac or via hotkeys.**
 
-- **Instant Spawning**: Place plants or spawn zombies exactly where your mouse is.
-- **Selection System**: Pick any entity by simply clicking its card in the Almanac.
-- **Time Control**: Pause and resume the game with a single keystroke.
-- **Supports Magnetar Client**: This mod is compatible with [Magnetar Client](https://github.com/Tproplay/Magnetar-Client) GUI.
+![MelonLoader](https://img.shields.io/badge/MelonLoader-v0.6%2B-brightgreen?style=flat-square)
+![BepInEx](https://img.shields.io/badge/BepInEx-v6%20IL2CPP-blue?style=flat-square)
+[![Magnetar Client](https://img.shields.io/badge/Supports-Magnetar%20Client-purple?style=flat-square)](https://github.com/Tproplay/Magnetar-Client)
+
+</div>
+
+---
+
+## ✨ Features
+
+* **Instant Spawning** — Place plants or spawn zombies directly at your cursor position.
+* **Almanac Selection** — Pick any entity simply by clicking its card in the Almanac.
+* **Cards & Pots** — Spawn potted entities or summon seed cards on demand. Spawned cards feature configurable use limits (default: 1) with zero cooldown for instant consecutive placements.
+* **Pets & Items** — Summon assisting/decorative pets and power-up items with a single keypress.
+* **Time Control** — Freeze and unfreeze gameplay instantly.
+* **Magnetar Client Integration** — Full GUI support, configurable card use limits, and profile persistence via [Magnetar Client](https://github.com/Tproplay/Magnetar-Client).
+
+---
+
 ## 🎮 Controls
 
-### Main Controls
-
-| Key / Combo | Action |
+### Modifier Guide
+| Modifier | Effect |
 | :--- | :--- |
-| `[` | Spawn Plant |
-| `]` | Spawn Zombie |
-| `Ctrl` + `[` | Delete All Plants |
-| `Ctrl` + `]` | Delete All Zombies |
-| `\` | Freeze/Unfreeze (Toggle Time Scale) |
-| `/` + `]` | Spawn Hypnotized Zombie |
-| `.` + `;` | Spawn Zomboss 1 |
-| `.` + `'` | Spawn Zomboss 2 |
-| `/` + `;` | Spawn Hypnotized Zomboss 1 |
-| `/` + `'` | Spawn Hypnotized Zomboss 2 |
-| `,` + `[` | Spawn Plant pot |
-| `,` + `]` | Spawn Zombie pot |
-| `,` + `/` + `]` | Spawn Hypno Zombie pot |
-| `,` + `;` | Spawn Zomboss 1 pot |
-| `,` + `'` | Spawn Zomboss 2 pot |
-| `,` + `/` + `;` | Spawn Hypno Zomboss 1 pot |
-| `,` + `/` + `'` | Spawn Hypno Zomboss 2 pot |
+| **Base Key** | Normal Spawn |
+| <kbd>Shift</kbd> | Hypnotized Variant |
+| <kbd>Alt</kbd> | Pot Variant |
+| <kbd>Shift</kbd> + <kbd>Alt</kbd> | Hypnotized Pot Variant |
+| <kbd>Ctrl</kbd> | Seed Card Variant |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> | Delete All |
 
-### Pet Spawning
+### Main & Card Spawning
 
-| Key Combo | Action |
-| :--- | :--- |
-| **`Right Ctrl` + `Numpad 1`** | **Spawn Pet Gargantuar** |
-| **`Right Ctrl` + `Numpad 2`** | **Spawn Pet Football** |
-| **`Right Ctrl` + `Numpad 3`** | **Spawn Pet Drown** |
-| **`Right Ctrl` + `Numpad 4`** | **Spawn Pet Jackbox** |
-| **`Right Ctrl` + `Numpad 5`** | **Spawn Pet Snow Boss** |
-| **`Right Ctrl` + `Numpad 6`** | **Spawn Pet Horse** |
-| **`Right Ctrl` + `Numpad 7`** | **Spawn Pet Imp** |
-| **`Right Ctrl` + `Numpad 8`** | **Spawn Pet Kirov** |
-| **`Right Ctrl` + `Numpad 9`** | **Spawn Pet Paper** |
+| Entity | Normal | Hypno | Pot | Hypno Pot | Card | Delete All |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Plant** | <kbd>Z</kbd> | — | <kbd>Alt</kbd>+<kbd>Z</kbd> | — | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
+| **Zombie** | <kbd>X</kbd> | <kbd>Shift</kbd>+<kbd>X</kbd> | <kbd>Alt</kbd>+<kbd>X</kbd> | <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>X</kbd> | <kbd>Ctrl</kbd>+<kbd>X</kbd> | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> |
+| **Zomboss 1** | <kbd>6</kbd> | <kbd>Shift</kbd>+<kbd>6</kbd> | <kbd>Alt</kbd>+<kbd>6</kbd> | <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>6</kbd> | <kbd>Ctrl</kbd>+<kbd>6</kbd> | — |
+| **Zomboss 2** | <kbd>7</kbd> | <kbd>Shift</kbd>+<kbd>7</kbd> | <kbd>Alt</kbd>+<kbd>7</kbd> | <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>7</kbd> | <kbd>Ctrl</kbd>+<kbd>7</kbd> | — |
 
-### Item Spawning
+* **Freeze / Unfreeze (Toggle Time Scale):** <kbd>`</kbd> *(Backquote)*
 
-| Key | Action |
-| :--- | :--- |
-| **`Numpad 1`** | **Spawn Fertilizer** |
-| **`Numpad 2`** | **Spawn Bucket** |
-| **`Numpad 3`** | **Spawn Helmet** |
-| **`Numpad 4`** | **Spawn Jackbox** |
-| **`Numpad 5`** | **Spawn Pickaxe** |
-| **`Numpad 6`** | **Spawn Machine** |
-| **`Numpad 7`** | **Spawn Super Machine** |
-| **`Numpad 8`** | **Spawn Portal Heart** |
-| **`Numpad 9`** | **Spawn Sprout Pot Prize** |
+### Item & Pet Spawning
 
-**You can Customize these keys by editing `UserData\MelonPreferences.cfg`**
+| Key | Item *(Base Key)* | Pet *(Hold <kbd>Shift</kbd>)* |
+| :---: | :--- | :--- |
+| <kbd>F2</kbd> | Fertilizer | Pet Gargantuar |
+| <kbd>F3</kbd> | Bucket | Pet Football |
+| <kbd>F4</kbd> | Helmet | Pet Drown |
+| <kbd>F5</kbd> | Jackbox | Pet Jackbox |
+| <kbd>F6</kbd> | Pickaxe | Pet Snow Boss |
+| <kbd>F7</kbd> | Machine | Pet Horse |
+| <kbd>F8</kbd> | Super Machine | Pet Imp |
+| <kbd>F9</kbd> | Portal Heart | Pet Kirov |
+| <kbd>F10</kbd> | Sprout Pot Prize | Pet Paper |
 
-## 🛠 Installation
-1. Ensure you have **MelonLoader** (or **BepInEx**) installed for *PlantsVsZombiesRH*.
-2. For MelonLoader, place `SimpleSpawner.melonloader.dll` into your game's `Mods` folder.
-   For BepInEx, place `SimpleSpawner.bepinex.dll` into your `BepInEx\plugins` folder.
-3. Launch the game.
+> [!TIP]
+> **Keybind Customization:** All hotkeys can be remapped directly in the **Magnetar Client UI**, or manually in your config file:
+> * **MelonLoader:** `UserData\MelonPreferences.cfg`
+> * **BepInEx:** `BepInEx\config\com.tproplay.simplespawner.cfg`
+
+---
+
+## 🛠️ Installation
+
+Make sure you have **MelonLoader (v0.6+)** or **BepInEx (v6 IL2CPP)** installed for *PlantsVsZombiesRH*, then drop the matching DLL into your game directory and launch the game:
+
+| Mod Loader | File | Destination Folder |
+| :--- | :--- | :--- |
+| **MelonLoader** | `SimpleSpawner.melonloader.dll` | `Mods\` |
+| **BepInEx** | `SimpleSpawner.bepinex.dll` | `BepInEx\plugins\` |
+
+---
 
 ## 📝 How to Use
+
 1. Open the **Almanac**.
-2. Click on a **Plant** or **Zombie** card to select it.
-3. Close the Almanac and hover your mouse over the battlefield.
-4. Press **`[`** (for plants) or **`]`** (for zombies) to spawn!
+2. Click any **Plant** or **Zombie** card to select it.
+3. Close the Almanac and hover your cursor over the lawn.
+4. Press <kbd>Z</kbd> to spawn the selected plant or <kbd>X</kbd> to spawn the selected zombie.

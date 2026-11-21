@@ -227,6 +227,18 @@ public static class MagnetarIntegration
             if (SimpleSpawner.instance == null) return;
             bool dirty = false;
 
+            if (SimpleSpawner.instance.CardMaxUsesSetting != null &&
+                SimpleSpawner.instance.CardMaxUsesSetting.Value != Config.CardMaxUses)
+            {
+                Config.CardMaxUses = SimpleSpawner.instance.CardMaxUsesSetting.Value;
+#if MELONLOADER
+                if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = Config.CardMaxUses;
+#elif BEPINEX
+                if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = Config.CardMaxUses;
+#endif
+                dirty = true;
+            }
+
             foreach (var bind in Config.AllBinds)
             {
                 if (SimpleSpawner.instance.Binds.TryGetValue(bind.Id, out var magnetarBind))
@@ -268,6 +280,7 @@ public static class MagnetarIntegration
 
         public Magnetar_Client.UI.Setting.MultiSelectSetting PlantSelectedSetting;
         public Magnetar_Client.UI.Setting.MultiSelectSetting ZombieSelectedSetting;
+        public Magnetar_Client.UI.Setting.IntSetting CardMaxUsesSetting;
         public Dictionary<string, Magnetar_Client.UI.Setting.BindSetting> Binds = new(StringComparer.OrdinalIgnoreCase);
 
         public SimpleSpawner()
@@ -319,6 +332,32 @@ public static class MagnetarIntegration
             foreach (var group in categories)
             {
                 CreateCategory(group.Key);
+                if (string.Equals(group.Key, "Cards", StringComparison.OrdinalIgnoreCase))
+                {
+                    CardMaxUsesSetting = new Magnetar_Client.UI.Setting.IntSetting(
+                        "Card Max Uses",
+                        1,
+                        5,
+                        Config.CardMaxUses,
+                        1,
+                        int.MaxValue,
+                        true,
+                        false
+                    )
+                    {
+                        OnValueChanged = (val) =>
+                        {
+                            Config.CardMaxUses = val;
+#if MELONLOADER
+                            if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = val;
+#elif BEPINEX
+                            if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = val;
+#endif
+                        }
+                    };
+                    AddSettings(CardMaxUsesSetting);
+                }
+
                 foreach (var bindDef in group)
                 {
                     var keyList = new List<KeyCode>(bindDef.Keys);

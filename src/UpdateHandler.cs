@@ -30,6 +30,7 @@ namespace SimpleSpawner
         }
 
         private static readonly List<ZombieData> hypnoZombiesData = new List<ZombieData>();
+        private static readonly List<CardUI> spawnedCards = new List<CardUI>();
 
 #if BEPINEX
         public static void ApplyPatches()
@@ -39,13 +40,75 @@ namespace SimpleSpawner
         }
 #endif
 
+        public static void TrackSpawnedCard(CardUI card)
+        {
+            if (card == null) return;
+            card.useLimited = true;
+            card.maxUsedTimes = Mathf.Max(1, Config.CardMaxUses);
+            card.usedTimes = 0;
+            card.CD = card.fullCD;
+            card.isAvailable = true;
+            spawnedCards.Add(card);
+        }
+
+        public static void UpdateSpawnedCards()
+        {
+            if (spawnedCards.Count == 0) return;
+
+            for (int i = spawnedCards.Count - 1; i >= 0; i--)
+            {
+                var card = spawnedCards[i];
+                try
+                {
+                    if (card == null || card.gameObject == null)
+                    {
+                        spawnedCards.RemoveAt(i);
+                        continue;
+                    }
+
+                    if (card.CD < card.fullCD)
+                    {
+                        card.CD = card.fullCD;
+                    }
+                    if (!card.isAvailable)
+                    {
+                        card.isAvailable = true;
+                    }
+                }
+                catch
+                {
+                    spawnedCards.RemoveAt(i);
+                }
+            }
+        }
+
         public static void Update()
         {
-            if (!Config.CheckActive() || Board.Instance == null) return;
+            if (!Config.CheckActive()) return;
+
+            if (Board.Instance == null)
+            {
+                if (spawnedCards.Count > 0) spawnedCards.Clear();
+                return;
+            }
+
+            UpdateSpawnedCards();
 
             // ========================================================
-            // 1. 3-KEY COMBINATIONS
+            // 1. 3-KEY COMBINATIONS (Highest Priority Chords)
             // ========================================================
+            if (Config.KeyDeleteAllPlants.IsDown())
+            {
+                var allPlants = Object.FindObjectsOfType<Plant>();
+                for (int i = 0; i < allPlants.Length; i++) allPlants[i].Die(Plant.DieReason.BySelf);
+                return;
+            }
+            if (Config.KeyDeleteAllZombies.IsDown())
+            {
+                var allZombies = Object.FindObjectsOfType<Zombie>();
+                for (int i = 0; i < allZombies.Length; i++) allZombies[i].theHealth = 0;
+                return;
+            }
             if (Config.KeySpawnHypnoZombiePot.IsDown())
             {
                 SpawnHypnoZombiePot();
@@ -87,23 +150,41 @@ namespace SimpleSpawner
             }
 
             // ========================================================
-            // 3. 2-KEY DELETION COMBINATIONS
+            // 3. 2-KEY CARD COMBINATIONS
             // ========================================================
-            if (Config.KeyDeleteAllPlants.IsDown())
+            if (Config.KeySpawnPlantCard.IsDown())
             {
-                var allPlants = Object.FindObjectsOfType<Plant>();
-                for (int i = 0; i < allPlants.Length; i++) allPlants[i].Die(Plant.DieReason.BySelf);
+                if (plantTypeselected != PlantType.Nothing)
+                {
+                    CardUI card = Lawnf.CreateCard(plantTypeselected, Mouse.Instance.MousePosition);
+                    TrackSpawnedCard(card);
+                }
                 return;
             }
-            if (Config.KeyDeleteAllZombies.IsDown())
+            if (Config.KeySpawnZombieCard.IsDown())
             {
-                var allZombies = Object.FindObjectsOfType<Zombie>();
-                for (int i = 0; i < allZombies.Length; i++) allZombies[i].theHealth = 0;
+                if (zombieTypeselected != ZombieType.Nothing)
+                {
+                    CardUI card = Lawnf.CreateZombieCardCard(zombieTypeselected, Mouse.Instance.MousePosition);
+                    TrackSpawnedCard(card);
+                }
+                return;
+            }
+            if (Config.KeySpawnBoss1Card.IsDown())
+            {
+                CardUI card = Lawnf.CreateZombieCardCard(ZombieType.ZombieBoss, Mouse.Instance.MousePosition);
+                TrackSpawnedCard(card);
+                return;
+            }
+            if (Config.KeySpawnBoss2Card.IsDown())
+            {
+                CardUI card = Lawnf.CreateZombieCardCard(ZombieType.ZombieBoss2, Mouse.Instance.MousePosition);
+                TrackSpawnedCard(card);
                 return;
             }
 
             // ========================================================
-            // 4. 2-KEY HYPNOTIZED & BOSS COMBINATIONS
+            // 4. 2-KEY HYPNOTIZED COMBINATIONS
             // ========================================================
             if (Config.KeySpawnHypnoZombie.IsDown())
             {
@@ -111,20 +192,6 @@ namespace SimpleSpawner
                 {
                     CreateZombie.Instance.SetZombieWithMindControl(Mouse.Instance.theMouseRow, zombieTypeselected, Mouse.Instance.mouseX);
                 }
-                return;
-            }
-            if (Config.KeySpawnBoss1.IsDown())
-            {
-                ZombiespawnedByMod = true;
-                CreateZombie.Instance.SetZombie(Mouse.Instance.theMouseRow, ZombieType.ZombieBoss, Mouse.Instance.mouseX);
-                ZombiespawnedByMod = false;
-                return;
-            }
-            if (Config.KeySpawnBoss2.IsDown())
-            {
-                ZombiespawnedByMod = true;
-                CreateZombie.Instance.SetZombie(Mouse.Instance.theMouseRow, ZombieType.ZombieBoss2, Mouse.Instance.mouseX);
-                ZombiespawnedByMod = false;
                 return;
             }
             if (Config.KeySpawnHypnoBoss1.IsDown())
@@ -139,23 +206,36 @@ namespace SimpleSpawner
             }
 
             // ========================================================
-            // 5. PETS (NATIVE MULTI-KEY CHORDS)
+            // 5. PETS (2-Key Chords: Shift + F2..F10)
             // ========================================================
             var mousePos = Mouse.Instance.MousePosition;
             var board = Board.Instance;
 
             if (Config.KeyPetGargantuar.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetGargantuar); return; }
             if (Config.KeyPetFootball.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetFootball); return; }
-            if (Config.KeyPetSnowBoss.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetSnowBoss); return; }
-            if (Config.KeyPetJackbox.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetJackbox); return; }
             if (Config.KeyPetDrown.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetDrown); return; }
+            if (Config.KeyPetJackbox.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetJackbox); return; }
+            if (Config.KeyPetSnowBoss.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetSnowBoss); return; }
             if (Config.KeyPetHorse.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetHorse); return; }
             if (Config.KeyPetImp.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetImp); return; }
             if (Config.KeyPetKirov.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetKirov); return; }
             if (Config.KeyPetPaper.IsDown()) { MiniPet.SetPet(board, mousePos, PetType.PetPaper); return; }
 
             // ========================================================
-            // 6. 1-KEY BASE SPAWNS & CONTROLS
+            // 6. ITEMS (1-Key: F2..F10)
+            // ========================================================
+            if (Config.KeySpawnFertilizer.IsDown()) { SpawnItem("Items/Fertilize/Ferilize"); return; }
+            if (Config.KeySpawnBucket.IsDown()) { SpawnItem("Items/Bucket"); return; }
+            if (Config.KeySpawnHelmet.IsDown()) { SpawnItem("Items/Helmet"); return; }
+            if (Config.KeySpawnJackbox.IsDown()) { SpawnItem("Items/Jackbox"); return; }
+            if (Config.KeySpawnPickaxe.IsDown()) { SpawnItem("Items/Pickaxe"); return; }
+            if (Config.KeySpawnMachine.IsDown()) { SpawnItem("Items/Machine"); return; }
+            if (Config.KeySpawnSuperMachine.IsDown()) { SpawnItem("Items/SuperMachine"); return; }
+            if (Config.KeySpawnPortalHeart.IsDown()) { SpawnItem("Items/PortalHeart"); return; }
+            if (Config.KeySpawnSproutPotPrize.IsDown()) { SpawnItem("Items/SproutPotPrize/SproutPotPrize"); return; }
+
+            // ========================================================
+            // 7. 1-KEY BASE SPAWNS & CONTROLS
             // ========================================================
             if (Config.KeySpawnPlant.IsDown())
             {
@@ -175,24 +255,25 @@ namespace SimpleSpawner
                 }
                 return;
             }
+            if (Config.KeySpawnBoss1.IsDown())
+            {
+                ZombiespawnedByMod = true;
+                CreateZombie.Instance.SetZombie(Mouse.Instance.theMouseRow, ZombieType.ZombieBoss, Mouse.Instance.mouseX);
+                ZombiespawnedByMod = false;
+                return;
+            }
+            if (Config.KeySpawnBoss2.IsDown())
+            {
+                ZombiespawnedByMod = true;
+                CreateZombie.Instance.SetZombie(Mouse.Instance.theMouseRow, ZombieType.ZombieBoss2, Mouse.Instance.mouseX);
+                ZombiespawnedByMod = false;
+                return;
+            }
             if (Config.KeyToggleTimeScale.IsDown())
             {
                 Time.timeScale = Time.timeScale != 0 ? 0 : 1;
                 return;
             }
-
-            // ========================================================
-            // 7. ITEMS
-            // ========================================================
-            if (Config.KeySpawnFertilizer.IsDown()) { SpawnItem("Items/Fertilize/Ferilize"); return; }
-            if (Config.KeySpawnBucket.IsDown()) { SpawnItem("Items/Bucket"); return; }
-            if (Config.KeySpawnHelmet.IsDown()) { SpawnItem("Items/Helmet"); return; }
-            if (Config.KeySpawnJackbox.IsDown()) { SpawnItem("Items/Jackbox"); return; }
-            if (Config.KeySpawnPickaxe.IsDown()) { SpawnItem("Items/Pickaxe"); return; }
-            if (Config.KeySpawnMachine.IsDown()) { SpawnItem("Items/Machine"); return; }
-            if (Config.KeySpawnSuperMachine.IsDown()) { SpawnItem("Items/SuperMachine"); return; }
-            if (Config.KeySpawnPortalHeart.IsDown()) { SpawnItem("Items/PortalHeart"); return; }
-            if (Config.KeySpawnSproutPotPrize.IsDown()) { SpawnItem("Items/SproutPotPrize/SproutPotPrize"); return; }
         }
 
         // ==========================================
