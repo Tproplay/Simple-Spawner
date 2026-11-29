@@ -52,6 +52,9 @@
 		<Reference Include="Il2Cppmscorlib">
 			<HintPath>References\Melonloader\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
 		</Reference>
+		<Reference Include="Il2CppNewPVZ">
+			<HintPath>References\Melonloader\Il2Cpp\Il2CppNewPVZ.dll</HintPath>
+		</Reference>
 		<Reference Include="MelonLoader">
 			<HintPath>References\Melonloader\MelonLoader.dll</HintPath>
 		</Reference>
@@ -90,6 +93,9 @@
 		</Reference>
 		<Reference Include="Il2Cppmscorlib">
 			<HintPath>References\Bepinex\Il2Cpp\Il2Cppmscorlib.dll</HintPath>
+		</Reference>
+		<Reference Include="NewPVZ">
+			<HintPath>References\Bepinex\Il2Cpp\NewPVZ.dll</HintPath>
 		</Reference>
 		<Reference Include="UnityEngine">
 			<HintPath>References\Bepinex\Il2Cpp\UnityEngine.dll</HintPath>

@@ -86,6 +86,13 @@ namespace SimpleSpawner
         {
             if (!Config.CheckActive()) return;
 
+            if (NewPvzHandler.IsActive)
+            {
+                if (spawnedCards.Count > 0) spawnedCards.Clear();
+                NewPvzHandler.Update();
+                return;
+            }
+
             if (Board.Instance == null)
             {
                 if (spawnedCards.Count > 0) spawnedCards.Clear();

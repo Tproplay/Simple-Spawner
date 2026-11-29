@@ -8,6 +8,11 @@ using UnityEngine;
 #if MELONLOADER
 using MelonLoader;
 using Il2Cpp;
+using PuPlantType = Il2CppNewPVZ.PlantType;
+using PuZombieType = Il2CppNewPVZ.ZombieType;
+#elif BEPINEX
+using PuPlantType = NewPVZ.PlantType;
+using PuZombieType = NewPVZ.ZombieType;
 #endif
 
 namespace SimpleSpawner;
@@ -63,6 +68,20 @@ public static class MagnetarIntegration
     {
         if (!IsMagnetarLoaded) return;
         MagnetarRunner.SyncZombieSelection(zombieType);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void SyncPuPlantSelection(PuPlantType plantType)
+    {
+        if (!IsMagnetarLoaded) return;
+        MagnetarRunner.SyncPuPlantSelection(plantType);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void SyncPuZombieSelection(PuZombieType zombieType)
+    {
+        if (!IsMagnetarLoaded) return;
+        MagnetarRunner.SyncPuZombieSelection(zombieType);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -155,38 +174,43 @@ public static class MagnetarIntegration
             }
         }
 
+        private static void SyncSingleSelect(Magnetar_Client.UI.Setting.MultiSelectSetting setting, int selectedId, bool shouldSelect)
+        {
+            if (setting == null) return;
+
+            foreach (int val in setting.SelectedValues.ToList())
+            {
+                if (!shouldSelect || val != selectedId) setting.Deselect(val);
+            }
+
+            if (shouldSelect)
+            {
+                setting.Select(selectedId);
+            }
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         internal static void SyncPlantSelection(PlantType plantType)
         {
-            if (SimpleSpawner.instance?.PlantSelectedSetting == null) return;
-
-            var setting = SimpleSpawner.instance.PlantSelectedSetting;
-            foreach (int val in setting.SelectedValues.ToList())
-            {
-                if (val != (int)plantType) setting.Deselect(val);
-            }
-
-            if (plantType != PlantType.Nothing)
-            {
-                setting.Select((int)plantType);
-            }
+            SyncSingleSelect(SimpleSpawner.instance?.PlantSelectedSetting, (int)plantType, plantType != PlantType.Nothing);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         internal static void SyncZombieSelection(ZombieType zombieType)
         {
-            if (SimpleSpawner.instance?.ZombieSelectedSetting == null) return;
+            SyncSingleSelect(SimpleSpawner.instance?.ZombieSelectedSetting, (int)zombieType, zombieType != ZombieType.Nothing);
+        }
 
-            var setting = SimpleSpawner.instance.ZombieSelectedSetting;
-            foreach (int val in setting.SelectedValues.ToList())
-            {
-                if (val != (int)zombieType) setting.Deselect(val);
-            }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static void SyncPuPlantSelection(PuPlantType plantType)
+        {
+            SyncSingleSelect(SimpleSpawner.instance?.PuPlantSelectedSetting, (int)plantType, true);
+        }
 
-            if (zombieType != ZombieType.Nothing)
-            {
-                setting.Select((int)zombieType);
-            }
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static void SyncPuZombieSelection(PuZombieType zombieType)
+        {
+            SyncSingleSelect(SimpleSpawner.instance?.PuZombieSelectedSetting, (int)zombieType, true);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -280,6 +304,8 @@ public static class MagnetarIntegration
 
         public Magnetar_Client.UI.Setting.MultiSelectSetting PlantSelectedSetting;
         public Magnetar_Client.UI.Setting.MultiSelectSetting ZombieSelectedSetting;
+        public Magnetar_Client.UI.Setting.MultiSelectSetting PuPlantSelectedSetting;
+        public Magnetar_Client.UI.Setting.MultiSelectSetting PuZombieSelectedSetting;
         public Magnetar_Client.UI.Setting.IntSetting CardMaxUsesSetting;
         public Dictionary<string, Magnetar_Client.UI.Setting.BindSetting> Binds = new(StringComparer.OrdinalIgnoreCase);
 
@@ -326,6 +352,42 @@ public static class MagnetarIntegration
                 }
             };
             AddSettings(ZombieSelectedSetting);
+
+            PuPlantSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Plant (PU)", typeof(PuPlantType))
+            {
+                MaxSelection = 1,
+                CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuPlantType)),
+                OnSelectionChanged = (id, selected) =>
+                {
+                    if (selected)
+                    {
+                        NewPvzHandler.plantTypeSelected = (PuPlantType)id;
+                    }
+                    else if (NewPvzHandler.plantTypeSelected.HasValue && (int)NewPvzHandler.plantTypeSelected.Value == id)
+                    {
+                        NewPvzHandler.plantTypeSelected = null;
+                    }
+                },
+            };
+            AddSettings(PuPlantSelectedSetting);
+
+            PuZombieSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Zombie (PU)", typeof(PuZombieType))
+            {
+                MaxSelection = 1,
+                CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuZombieType)),
+                OnSelectionChanged = (id, selected) =>
+                {
+                    if (selected)
+                    {
+                        NewPvzHandler.zombieTypeSelected = (PuZombieType)id;
+                    }
+                    else if (NewPvzHandler.zombieTypeSelected.HasValue && (int)NewPvzHandler.zombieTypeSelected.Value == id)
+                    {
+                        NewPvzHandler.zombieTypeSelected = null;
+                    }
+                },
+            };
+            AddSettings(PuZombieSelectedSetting);
             EndCategory();
 
             var categories = Config.AllBinds.GroupBy(b => b.Category);
@@ -376,6 +438,12 @@ public static class MagnetarIntegration
 
             if (ZombieSelectedSetting != null)
                 ZombieSelectedSetting.CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(ZombieType));
+
+            if (PuPlantSelectedSetting != null)
+                PuPlantSelectedSetting.CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuPlantType));
+
+            if (PuZombieSelectedSetting != null)
+                PuZombieSelectedSetting.CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuZombieType));
         }
     }
 }
