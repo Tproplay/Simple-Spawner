@@ -302,10 +302,10 @@ public static class MagnetarIntegration
 
         public static SimpleSpawner instance;
 
-        public Magnetar_Client.UI.Setting.MultiSelectSetting PlantSelectedSetting;
-        public Magnetar_Client.UI.Setting.MultiSelectSetting ZombieSelectedSetting;
-        public Magnetar_Client.UI.Setting.MultiSelectSetting PuPlantSelectedSetting;
-        public Magnetar_Client.UI.Setting.MultiSelectSetting PuZombieSelectedSetting;
+        public Magnetar_Client.UI.Setting.EntitySelectSetting PlantSelectedSetting;
+        public Magnetar_Client.UI.Setting.EntitySelectSetting ZombieSelectedSetting;
+        public Magnetar_Client.UI.Setting.EntitySelectSetting PuPlantSelectedSetting;
+        public Magnetar_Client.UI.Setting.EntitySelectSetting PuZombieSelectedSetting;
         public Magnetar_Client.UI.Setting.IntSetting CardMaxUsesSetting;
         public Dictionary<string, Magnetar_Client.UI.Setting.BindSetting> Binds = new(StringComparer.OrdinalIgnoreCase);
 
@@ -315,9 +315,10 @@ public static class MagnetarIntegration
 
             CreateCategory("Entities");
 
-            PlantSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Plant", typeof(PlantType))
+            PlantSelectedSetting = new Magnetar_Client.UI.Setting.EntitySelectSetting("Select Plant", Magnetar_Client.UI.Setting.EntitySelectSetting.Plant)
             {
                 MaxSelection = 1,
+                Width = 120,
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PlantType)),
                 Blacklist = Banned.PlantTypeBanned,
                 OnSelectionChanged = (id, selected) =>
@@ -334,9 +335,10 @@ public static class MagnetarIntegration
             };
             AddSettings(PlantSelectedSetting);
 
-            ZombieSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Zombie", typeof(ZombieType))
+            ZombieSelectedSetting = new Magnetar_Client.UI.Setting.EntitySelectSetting("Select Zombie", Magnetar_Client.UI.Setting.EntitySelectSetting.Zombie)
             {
                 MaxSelection = 1,
+                Width = 120,
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(ZombieType)),
                 Blacklist = Banned.ZombieTypeBanned,
                 OnSelectionChanged = (id, selected) =>
@@ -353,9 +355,10 @@ public static class MagnetarIntegration
             };
             AddSettings(ZombieSelectedSetting);
 
-            PuPlantSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Plant (PU)", typeof(PuPlantType))
+            PuPlantSelectedSetting = new Magnetar_Client.UI.Setting.EntitySelectSetting("Select Plant (PU)", Magnetar_Client.UI.Setting.EntitySelectSetting.PuPlant)
             {
                 MaxSelection = 1,
+                Width = 120,
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuPlantType)),
                 OnSelectionChanged = (id, selected) =>
                 {
@@ -371,9 +374,10 @@ public static class MagnetarIntegration
             };
             AddSettings(PuPlantSelectedSetting);
 
-            PuZombieSelectedSetting = new Magnetar_Client.UI.Setting.MultiSelectSetting("Select Zombie (PU)", typeof(PuZombieType))
+            PuZombieSelectedSetting = new Magnetar_Client.UI.Setting.EntitySelectSetting("Select Zombie (PU)", Magnetar_Client.UI.Setting.EntitySelectSetting.PuZombie)
             {
                 MaxSelection = 1,
+                Width = 120,
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuZombieType)),
                 OnSelectionChanged = (id, selected) =>
                 {
