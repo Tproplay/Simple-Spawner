@@ -298,7 +298,7 @@ public static class MagnetarIntegration
 
         public override Magnetar_Client.Modules.ModuleCategory Category { get; set; } = Magnetar_Client.Modules.ModuleCategory.Addon;
         public override bool Active { get; set; } = true;
-        public override bool defaultActive { get; } = true;
+        public override bool DefaultActive { get; } = true;
 
         public static SimpleSpawner instance;
 
@@ -312,6 +312,8 @@ public static class MagnetarIntegration
         public SimpleSpawner()
         {
             instance = this;
+
+            AllowInMode(Magnetar_Client.Api.ModuleFilterRegistry.ParallelUniverseRuleId);
 
             CreateCategory("Entities");
 
