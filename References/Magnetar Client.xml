@@ -1076,6 +1076,26 @@
             Synchronizes hud_translations.json from English to all target language directories.
             </summary>
         </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonData">
+            <summary>
+            Serializable definition for a user-created on-screen keybind button.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.BindTargetOption">
+            <summary>
+            Represents a selectable bind target within a module.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonElement">
+            <summary>
+            Dynamic HUD element that renders an interactive on-screen button bound to a module keybind or BindSetting.
+            </summary>
+        </member>
+        <member name="T:Magnetar_Client.Core.HUDManager_.OnScreenButtonManager">
+            <summary>
+            Manages creation, resolution, and lifecycle of dynamic on-screen keybind buttons.
+            </summary>
+        </member>
         <member name="M:Magnetar_Client.Core.ModuleManager.TryGetSettingsWindowRect(Magnetar_Client.Modules.Module,UnityEngine.Rect@)">
             <summary>
             Attempts to retrieve the current screen-space rectangle of the settings window for <paramref name="mod"/>.
@@ -1531,12 +1551,6 @@
             then falling back to the global Translator.
             </summary>
         </member>
-        <member name="M:Magnetar_Client.Modules.CustomKeybind.SyncKeyCodeManager(System.Boolean)">
-            <summary>
-            Synchronizes custom keybinds directly into PvZ Fusion's native KeyCodeManager.
-            This eliminates hook latency and allows the vanilla game to natively react to the remapped keys.
-            </summary>
-        </member>
         <member name="M:Magnetar_Client.Modules.QuickSetup.ApplySetupCode(System.String)">
             <summary>
             Decodes a setup code and spawns all plants. Optionally clears the lawn first.
@@ -1807,6 +1821,12 @@
         <member name="T:Magnetar_Client.Modules.NoChestStorageLimit.Pumpiner_Add_Patch">
             <summary>
             Bypasses both the stack size limit and the slot count limit in Pumpiner.Add.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.Modules.CustomKeybind.SyncKeyCodeManager(System.Boolean)">
+            <summary>
+            Synchronizes custom keybinds directly into PvZ Fusion's native KeyCodeManager.
+            This eliminates hook latency and allows the vanilla game to natively react to the remapped keys.
             </summary>
         </member>
         <member name="F:Magnetar_Client.Modules.CooldownDisplay.AutoCompleteArgs">
@@ -2387,6 +2407,36 @@
             </summary>
             <param name="y">Reference to the vertical layout offset.</param>
             <param name="width">The total available layout width.</param>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualDown">
+            <summary>
+            True during the Update frame when a virtual on-screen button bound to this setting was pressed.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualHeld">
+            <summary>
+            True while a virtual on-screen button bound to this setting is held down.
+            </summary>
+        </member>
+        <member name="P:Magnetar_Client.UI.Setting.BindSetting.VirtualUp">
+            <summary>
+            True during the Update frame when a virtual on-screen button bound to this setting was released.
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.TriggerVirtualPress">
+            <summary>
+            Latches a virtual press event (safe to call from OnGUI; promoted on the next Update frame).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.TriggerVirtualRelease">
+            <summary>
+            Latches a virtual release event (safe to call from OnGUI; promoted on the next Update frame).
+            </summary>
+        </member>
+        <member name="M:Magnetar_Client.UI.Setting.BindSetting.ResetVirtualInput">
+            <summary>
+            Immediately clears any held or pending virtual input state for this setting.
+            </summary>
         </member>
         <member name="T:Magnetar_Client.UI.Setting.BoolSetting">
             <summary>

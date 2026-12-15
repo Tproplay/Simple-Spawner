@@ -224,6 +224,7 @@ public static class MagnetarIntegration
         {
             if (SimpleSpawner.instance != null && SimpleSpawner.instance.Binds.TryGetValue(bindId, out var bind))
             {
+                if (Magnetar_Client.Modules.Module.GetKeyComboDown(bind.BindKeys)) return true;
                 return Config.CheckChordDown(bind.BindKeys, trueIfNone);
             }
             return false;
@@ -234,6 +235,7 @@ public static class MagnetarIntegration
         {
             if (SimpleSpawner.instance != null && SimpleSpawner.instance.Binds.TryGetValue(bindId, out var bind))
             {
+                if (Magnetar_Client.Modules.Module.GetKeyCombo(bind.BindKeys)) return true;
                 return Config.CheckChordHeld(bind.BindKeys, trueIfNone);
             }
             return false;
