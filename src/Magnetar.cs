@@ -439,6 +439,15 @@ public static class MagnetarIntegration
             }
         }
 
+        public override void UpdateSettingVisibility()
+        {
+            bool inPu = Magnetar_Client.Api.ModuleFilterRegistry.IsRuleActive(Magnetar_Client.Api.ModuleFilterRegistry.ParallelUniverseRuleId);
+            if (PlantSelectedSetting != null) PlantSelectedSetting.IsVisible = !inPu;
+            if (ZombieSelectedSetting != null) ZombieSelectedSetting.IsVisible = !inPu;
+            if (PuPlantSelectedSetting != null) PuPlantSelectedSetting.IsVisible = inPu;
+            if (PuZombieSelectedSetting != null) PuZombieSelectedSetting.IsVisible = inPu;
+        }
+
         public override void OnLanguageChanged()
         {
             if (PlantSelectedSetting != null)
