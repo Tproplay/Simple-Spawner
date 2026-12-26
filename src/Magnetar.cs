@@ -121,6 +121,13 @@ public static class MagnetarIntegration
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static bool IsPlantAnywhereActive()
+    {
+        if (!IsMagnetarLoaded) return false;
+        return MagnetarRunner.IsPlantAnywhereActive();
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void SyncIfDirty()
     {
         if (!IsMagnetarLoaded) return;
@@ -248,6 +255,13 @@ public static class MagnetarIntegration
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static bool IsPlantAnywhereActive()
+        {
+            return Magnetar_Client.Modules.PlantAnywhere.instance != null &&
+                   Magnetar_Client.Modules.PlantAnywhere.instance.Active;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
         internal static void SyncIfDirty()
         {
             if (SimpleSpawner.instance == null) return;
@@ -261,6 +275,18 @@ public static class MagnetarIntegration
                 if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = Config.CardMaxUses;
 #elif BEPINEX
                 if (Config.entryCardMaxUses != null) Config.entryCardMaxUses.Value = Config.CardMaxUses;
+#endif
+                dirty = true;
+            }
+
+            if (SimpleSpawner.instance.VaseTypeSetting != null &&
+                SimpleSpawner.instance.VaseTypeSetting.Value != Config.SelectedVaseType)
+            {
+                Config.SelectedVaseType = SimpleSpawner.instance.VaseTypeSetting.Value;
+#if MELONLOADER
+                if (Config.entryVaseType != null) Config.entryVaseType.Value = (int)Config.SelectedVaseType;
+#elif BEPINEX
+                if (Config.entryVaseType != null) Config.entryVaseType.Value = (int)Config.SelectedVaseType;
 #endif
                 dirty = true;
             }
@@ -309,6 +335,7 @@ public static class MagnetarIntegration
         public Magnetar_Client.UI.Setting.EntitySelectSetting PuPlantSelectedSetting;
         public Magnetar_Client.UI.Setting.EntitySelectSetting PuZombieSelectedSetting;
         public Magnetar_Client.UI.Setting.IntSetting CardMaxUsesSetting;
+        public Magnetar_Client.UI.Setting.SelectSetting<GridItemType> VaseTypeSetting;
         public Dictionary<string, Magnetar_Client.UI.Setting.BindSetting> Binds = new(StringComparer.OrdinalIgnoreCase);
 
         public SimpleSpawner()
@@ -402,6 +429,27 @@ public static class MagnetarIntegration
             foreach (var group in categories)
             {
                 CreateCategory(group.Key);
+                if (string.Equals(group.Key, "Pots", StringComparison.OrdinalIgnoreCase))
+                {
+                    VaseTypeSetting = new Magnetar_Client.UI.Setting.SelectSetting<GridItemType>(
+                        "Vase Type",
+                        Config.VaseTypeOptions,
+                        Config.SelectedVaseType
+                    )
+                    {
+                        OnSelectionChanged = (val) =>
+                        {
+                            Config.SelectedVaseType = val;
+#if MELONLOADER
+                            if (Config.entryVaseType != null) Config.entryVaseType.Value = (int)val;
+#elif BEPINEX
+                            if (Config.entryVaseType != null) Config.entryVaseType.Value = (int)val;
+#endif
+                        }
+                    };
+                    AddSettings(VaseTypeSetting);
+                }
+
                 if (string.Equals(group.Key, "Cards", StringComparison.OrdinalIgnoreCase))
                 {
                     CardMaxUsesSetting = new Magnetar_Client.UI.Setting.IntSetting(

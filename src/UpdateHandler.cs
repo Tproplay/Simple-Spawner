@@ -286,11 +286,42 @@ namespace SimpleSpawner
         // ==========================================
         // POT SPAWNING
         // ==========================================
+        private static bool CanPlacePot(int col, int row, PlantType checkPlantType)
+        {
+            if (MagnetarIntegration.IsPlantAnywhereActive()) return true;
+            var plants = Lawnf.Get1x1Plants(col, row);
+            if (plants != null && plants.Count > 0) return false;
+            if (CreatePlant.Instance != null && !CreatePlant.Instance.CheckBox(col, row, checkPlantType)) return false;
+            return true;
+        }
+
+        private static bool TryCreatePot(int col, int row, PlantType? plantType = null, ZombieType? zombieType = null)
+        {
+            PlantType checkType = plantType ?? PlantType.Peashooter;
+            if (!CanPlacePot(col, row, checkType)) return false;
+
+            GridItem item = GridItem.SetGridItem(col, row, Config.SelectedVaseType, GraveType.Default);
+            ScaryPot pot = item?.TryCast<ScaryPot>();
+            if (pot == null) return false;
+
+            if (plantType.HasValue)
+            {
+                pot.thePlantType = plantType.Value;
+            }
+            else if (zombieType.HasValue)
+            {
+                pot.thePlantType = (PlantType)(-1);
+                pot.theZombieType = zombieType.Value;
+            }
+
+            return true;
+        }
+
         private static void SpawnPlantPot()
         {
             if (plantTypeselected != PlantType.Nothing)
             {
-                ScaryPotManager.CreateScaryPot(plantTypeselected, Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow);
+                TryCreatePot(Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow, plantType: plantTypeselected);
             }
         }
 
@@ -298,7 +329,7 @@ namespace SimpleSpawner
         {
             if (zombieTypeselected != ZombieType.Nothing)
             {
-                ScaryPotManager.CreateScaryPot(zombieTypeselected, Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow);
+                TryCreatePot(Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow, zombieType: zombieTypeselected);
             }
         }
 
@@ -308,22 +339,26 @@ namespace SimpleSpawner
             {
                 int col = Mouse.Instance.theMouseColumn;
                 int row = Mouse.Instance.theMouseRow;
-                ScaryPotManager.CreateScaryPot(zombieTypeselected, col, row);
-                hypnoZombiesData.Add(new ZombieData(zombieTypeselected, col, row));
+                if (TryCreatePot(col, row, zombieType: zombieTypeselected))
+                {
+                    hypnoZombiesData.Add(new ZombieData(zombieTypeselected, col, row));
+                }
             }
         }
 
         private static void SpawnBossPot(ZombieType bossType)
         {
-            ScaryPotManager.CreateScaryPot(bossType, Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow);
+            TryCreatePot(Mouse.Instance.theMouseColumn, Mouse.Instance.theMouseRow, zombieType: bossType);
         }
 
         private static void SpawnHypnoBossPot(ZombieType bossType)
         {
             int col = Mouse.Instance.theMouseColumn;
             int row = Mouse.Instance.theMouseRow;
-            ScaryPotManager.CreateScaryPot(bossType, col, row);
-            hypnoZombiesData.Add(new ZombieData(bossType, col, row));
+            if (TryCreatePot(col, row, zombieType: bossType))
+            {
+                hypnoZombiesData.Add(new ZombieData(bossType, col, row));
+            }
         }
 
         public static void SpawnItem(string resourcePath)

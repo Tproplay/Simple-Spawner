@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 #if MELONLOADER
+using Il2Cpp;
 using MelonLoader;
 #elif BEPINEX
 using BepInEx.Configuration;
@@ -71,12 +72,26 @@ namespace SimpleSpawner
         public static readonly List<KeyBind> AllBinds = new List<KeyBind>();
 
         public static int CardMaxUses = 1;
+        public static GridItemType SelectedVaseType = GridItemType.ScaryPot;
+
+        public static readonly Dictionary<GridItemType, string> VaseTypeOptions = new()
+        {
+            { GridItemType.ScaryPot, "Normal" },
+            { GridItemType.ScaryPot_plant, "Plant" },
+            { GridItemType.ScaryPot_zombie, "Zombie" },
+            { GridItemType.ScaryPot_hypnoZombie, "Hypno Zombie" },
+            { GridItemType.ScaryPot_obsidian, "Obsidian" },
+            { GridItemType.ScaryPot_gold, "Gold" },
+            { GridItemType.ScaryPot_red, "Red" },
+        };
 
 #if MELONLOADER
         public static MelonPreferences_Category spawnerCategory;
         public static MelonPreferences_Entry<int> entryCardMaxUses;
+        public static MelonPreferences_Entry<int> entryVaseType;
 #elif BEPINEX
         public static ConfigEntry<int> entryCardMaxUses;
+        public static ConfigEntry<int> entryVaseType;
 #endif
 
         // =========================================================================
@@ -149,6 +164,12 @@ namespace SimpleSpawner
             spawnerCategory = MelonPreferences.CreateCategory("Simple Spawner");
             entryCardMaxUses = spawnerCategory.CreateEntry("CardMaxUses", 1, "Card Max Uses");
             if (entryCardMaxUses != null) CardMaxUses = entryCardMaxUses.Value;
+            entryVaseType = spawnerCategory.CreateEntry("VaseType", (int)GridItemType.ScaryPot, "Vase Type");
+            if (entryVaseType != null)
+            {
+                var loadedVase = (GridItemType)entryVaseType.Value;
+                SelectedVaseType = VaseTypeOptions.ContainsKey(loadedVase) ? loadedVase : GridItemType.ScaryPot;
+            }
             foreach (var bind in AllBinds)
             {
                 bind.MelonEntry = spawnerCategory.CreateEntry(bind.Id, SerializeKeys(bind.DefaultKeys), bind.DisplayName);
@@ -158,6 +179,12 @@ namespace SimpleSpawner
             var config = Core.Instance.Config;
             entryCardMaxUses = config.Bind("Simple Spawner - Cards", "CardMaxUses", 1, "Card Max Uses");
             if (entryCardMaxUses != null) CardMaxUses = entryCardMaxUses.Value;
+            entryVaseType = config.Bind("Simple Spawner - Pots", "VaseType", (int)GridItemType.ScaryPot, "Vase Type");
+            if (entryVaseType != null)
+            {
+                var loadedVase = (GridItemType)entryVaseType.Value;
+                SelectedVaseType = VaseTypeOptions.ContainsKey(loadedVase) ? loadedVase : GridItemType.ScaryPot;
+            }
             foreach (var bind in AllBinds)
             {
                 bind.BepInExEntry = config.Bind("Simple Spawner - " + bind.Category, bind.Id, SerializeKeys(bind.DefaultKeys), bind.DisplayName);
