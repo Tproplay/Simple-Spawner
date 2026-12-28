@@ -350,6 +350,7 @@ public static class MagnetarIntegration
             {
                 MaxSelection = 1,
                 Width = 120,
+                Tooltip = "Plant type to spawn for normal mode actions (plant, pot, card)",
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PlantType)),
                 Blacklist = Banned.PlantTypeBanned,
                 OnSelectionChanged = (id, selected) =>
@@ -370,6 +371,7 @@ public static class MagnetarIntegration
             {
                 MaxSelection = 1,
                 Width = 120,
+                Tooltip = "Zombie type to spawn for normal mode actions (zombie, hypno, pot, card)",
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(ZombieType)),
                 Blacklist = Banned.ZombieTypeBanned,
                 OnSelectionChanged = (id, selected) =>
@@ -390,6 +392,7 @@ public static class MagnetarIntegration
             {
                 MaxSelection = 1,
                 Width = 120,
+                Tooltip = "Plant type to spawn in Parallel Universe mode",
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuPlantType)),
                 OnSelectionChanged = (id, selected) =>
                 {
@@ -409,6 +412,7 @@ public static class MagnetarIntegration
             {
                 MaxSelection = 1,
                 Width = 120,
+                Tooltip = "Zombie type to spawn in Parallel Universe mode",
                 CustomNames = Magnetar_Client.Utils.Translator.TranslateEnum(typeof(PuZombieType)),
                 OnSelectionChanged = (id, selected) =>
                 {
@@ -437,6 +441,7 @@ public static class MagnetarIntegration
                         Config.SelectedVaseType
                     )
                     {
+                        Tooltip = "Vase texture variant used when spawning pots (uses Plant Anywhere to bypass tile checks)",
                         OnSelectionChanged = (val) =>
                         {
                             Config.SelectedVaseType = val;
@@ -463,6 +468,7 @@ public static class MagnetarIntegration
                         false
                     )
                     {
+                        Tooltip = "Maximum number of times a card spawned by Simple Spawner can be used",
                         OnValueChanged = (val) =>
                         {
                             Config.CardMaxUses = val;
@@ -479,13 +485,70 @@ public static class MagnetarIntegration
                 foreach (var bindDef in group)
                 {
                     var keyList = new List<KeyCode>(bindDef.Keys);
-                    var bind = new Magnetar_Client.UI.Setting.BindSetting(bindDef.DisplayName, keyList);
+                    var bind = new Magnetar_Client.UI.Setting.BindSetting(bindDef.DisplayName, keyList)
+                    {
+                        Tooltip = BindTooltips.TryGetValue(bindDef.Id, out var tip) ? tip : null
+                    };
                     Binds[bindDef.Id] = bind;
                     AddSettings(bind);
                 }
                 EndCategory();
             }
         }
+
+        private static readonly Dictionary<string, string> BindTooltips = new(StringComparer.OrdinalIgnoreCase)
+        {
+            // General
+            ["SpawnPlant"] = "Spawns the selected plant at the mouse cursor",
+            ["SpawnZombie"] = "Spawns the selected zombie at the mouse cursor",
+            ["ToggleTimeScale"] = "Freezes or unfreezes game time",
+            ["DeleteAllPlants"] = "Deletes all plants currently on the board",
+            ["DeleteAllZombies"] = "Deletes all zombies currently on the board",
+
+            // Zombies
+            ["SpawnHypnoZombie"] = "Spawns the selected zombie hypnotized at the mouse cursor",
+            ["SpawnBoss1"] = "Spawns Zomboss 1 at the mouse cursor",
+            ["SpawnBoss2"] = "Spawns Zomboss 2 at the mouse cursor",
+            ["SpawnHypnoBoss1"] = "Spawns a hypnotized Zomboss 1 at the mouse cursor",
+            ["SpawnHypnoBoss2"] = "Spawns a hypnotized Zomboss 2 at the mouse cursor",
+
+            // Pots
+            ["SpawnPlantPot"] = "Spawns a vase containing the selected plant at the mouse cursor",
+            ["SpawnZombiePot"] = "Spawns a vase containing the selected zombie at the mouse cursor",
+            ["SpawnHypnoZombiePot"] = "Spawns a vase containing a hypnotized version of the selected zombie",
+            ["SpawnBoss1Pot"] = "Spawns a vase containing Zomboss 1 at the mouse cursor",
+            ["SpawnBoss2Pot"] = "Spawns a vase containing Zomboss 2 at the mouse cursor",
+            ["SpawnHypnoBoss1Pot"] = "Spawns a vase containing a hypnotized Zomboss 1",
+            ["SpawnHypnoBoss2Pot"] = "Spawns a vase containing a hypnotized Zomboss 2",
+
+            // Pets
+            ["PetGargantuar"] = "Spawns a Pet Gargantuar at the mouse cursor",
+            ["PetFootball"] = "Spawns a Pet Football zombie at the mouse cursor",
+            ["PetDrown"] = "Spawns a Pet Drown zombie at the mouse cursor",
+            ["PetJackbox"] = "Spawns a Pet Jackbox zombie at the mouse cursor",
+            ["PetSnowBoss"] = "Spawns a Pet Snow Boss at the mouse cursor",
+            ["PetHorse"] = "Spawns a Pet Horse zombie at the mouse cursor",
+            ["PetImp"] = "Spawns a Pet Imp at the mouse cursor",
+            ["PetKirov"] = "Spawns a Pet Kirov at the mouse cursor",
+            ["PetPaper"] = "Spawns a Pet Paper zombie at the mouse cursor",
+
+            // Cards
+            ["SpawnPlantCard"] = "Creates a usable card for the selected plant at the mouse cursor",
+            ["SpawnZombieCard"] = "Creates a usable card for the selected zombie at the mouse cursor",
+            ["SpawnBoss1Card"] = "Creates a usable card for Zomboss 1 at the mouse cursor",
+            ["SpawnBoss2Card"] = "Creates a usable card for Zomboss 2 at the mouse cursor",
+
+            // Items
+            ["SpawnFertilizer"] = "Spawns a Fertilizer item at the mouse cursor",
+            ["SpawnBucket"] = "Spawns a Bucket item at the mouse cursor",
+            ["SpawnHelmet"] = "Spawns a Helmet item at the mouse cursor",
+            ["SpawnJackbox"] = "Spawns a Jackbox item at the mouse cursor",
+            ["SpawnPickaxe"] = "Spawns a Pickaxe item at the mouse cursor",
+            ["SpawnMachine"] = "Spawns a Machine item at the mouse cursor",
+            ["SpawnSuperMachine"] = "Spawns a Super Machine item at the mouse cursor",
+            ["SpawnPortalHeart"] = "Spawns a Portal Heart item at the mouse cursor",
+            ["SpawnSproutPotPrize"] = "Spawns a Sprout Pot Prize item at the mouse cursor",
+        };
 
         public override void UpdateSettingVisibility()
         {
