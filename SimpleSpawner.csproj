@@ -8,7 +8,7 @@
 		<TargetFramework>net6.0</TargetFramework>
 		<RootNamespace>SimpleSpawner</RootNamespace>
 		<AssemblyName>SimpleSpawner</AssemblyName>
-		<Configurations>Melonloader;Bepinex</Configurations>
+		<Configurations>Melonloader;Bepinex;Release_Melon;Release_Bepinex</Configurations>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<Nullable>disable</Nullable>
@@ -16,7 +16,7 @@
 		<AssemblySearchPaths>{HintPathFromItem};{RawFileName}</AssemblySearchPaths>
 	</PropertyGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'Melonloader'">
+	<PropertyGroup Condition="'$(Configuration)' == 'Melonloader' Or '$(Configuration)' == 'Release_Melon'">
 		<TargetName>SimpleSpawner.Melonloader</TargetName>
 		<DefineConstants>TRACE;MELONLOADER</DefineConstants>
 		<OutputPath>bin\Melonloader\</OutputPath>
@@ -29,14 +29,14 @@
 		</Reference>
 	</ItemDefinitionGroup>
 
-	<PropertyGroup Condition="'$(Configuration)' == 'Bepinex'">
+	<PropertyGroup Condition="'$(Configuration)' == 'Bepinex' Or '$(Configuration)' == 'Release_Bepinex'">
 		<TargetName>SimpleSpawner.Bepinex</TargetName>
 		<DefineConstants>TRACE;BEPINEX</DefineConstants>
 		<OutputPath>bin\Bepinex\</OutputPath>
 		<Optimize>true</Optimize>
 	</PropertyGroup>
 
-	<ItemGroup Condition="'$(Configuration)' == 'Melonloader'">
+	<ItemGroup Condition="'$(Configuration)' == 'Melonloader' Or '$(Configuration)' == 'Release_Melon'">
 		<Reference Include="0Harmony">
 			<HintPath>References\Melonloader\0Harmony.dll</HintPath>
 		</Reference>
@@ -72,7 +72,7 @@
 		</Reference>
 	</ItemGroup>
 
-	<ItemGroup Condition="'$(Configuration)' == 'Bepinex'">
+	<ItemGroup Condition="'$(Configuration)' == 'Bepinex' Or '$(Configuration)' == 'Release_Bepinex'">
 		<Reference Include="0Harmony">
 			<HintPath>References\Bepinex\0Harmony.dll</HintPath>
 		</Reference>
