@@ -14,7 +14,7 @@ namespace SimpleSpawner
 
     public static class AssemblyInfo
     {
-        public const string Version = "4.2.1";
+        public const string Version = "4.2.2";
         public const string Name = "Simple Spawner";
         public const string Author = "Tproplay";
     }
